@@ -1,0 +1,1 @@
+Read PLAN.md, DESIGN.md, README.md and MODEL.md. Preserve the 72 by 3 state contract. Run the Python and browser-engine tests after changing the rules. Never tune on the test games or edit reported results by hand. Keep the static site self-contained.

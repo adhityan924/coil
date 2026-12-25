@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0e17">
+<title>Coil · Snake learning lab</title>
+<meta name="description" content="Watch Snake learn from scratch. Inspect 216 values, explore 24 checkpoints across 5,750 games and play against the same board.">
+<link rel="icon" href="coil.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap head">
+<a href="#arena" class="logo" aria-label="Coil home"><img src="coil.svg" alt="">COIL</a>
+<nav aria-label="Workspace"><a href="#arena" data-icon="pad">Arena</a><a href="#training" data-icon="chart">Training</a><a href="#table" data-icon="grid">Q-table</a></nav>
+<div class="links"><button data-icon="book" id="help">How it learns</button><a href="https://github.com/adhityan924/coil" aria-label="Source on GitHub" title="Source on GitHub" class="icon" data-icon="code" target="_blank" rel="noopener"></a></div>
+</div></header>
+<main class="wrap">
+<div id="status" role="status">Loading the training run…</div>
+<noscript>Enable JavaScript to play or read the model guide on GitHub.</noscript>
+<section id="arena" hidden>
+<div class="toolbar">
+<div><small class="eyebrow">Reinforcement learning</small><h1>Snake arena<span>.</span></h1></div>
+<div class="switch" id="policies"><button data-mode="trained">Trained AI</button><button data-mode="random">Random</button><button data-mode="human" data-icon="pad">Play yourself</button></div>
+</div>
+<div class="layout">
+<div class="playfield panel">
+<div class="scene">
+<canvas id="board" width="560" height="350" aria-label="Snake on a 12 by 12 board. The action panel describes its next move."></canvas>
+<div class="score"><div><i></i> Apples <strong id="score">0</strong></div><div>Moves <strong id="moves">0</strong></div></div>
+<span class="live" id="live"></span>
+<div class="gameover" hidden id="finish"><small>Run complete</small><h2 id="reason"></h2><p id="result"></p><button id="again" class="primary" data-icon="reset">Play again</button></div>
+</div>
+<div class="transport">
+<button id="play" class="primary"></button><button class="icon" id="step" data-icon="step" aria-label="Single step" title="Single step"></button>
+<button id="reset" class="icon" data-icon="reset" aria-label="Restart same board" title="Restart same board"></button>
+<div class="spacer"></div><label class="speed">Speed <select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<button id="seed" data-icon="dice" title="Change the board seed"></button>
+</div>
+</div>
+<aside>
+<section class="panel choice">
+<div class="line"><h2 id="choiceTitle">Next move</h2><a href="#table" id="row"></a></div>
+<div id="moveset"></div>
+<div id="explain"></div>
+<div id="senses"></div>
+<button class="text more" id="guess"></button>
+</section>
+<a href="#training" class="panel mini"><div class="line"><h2>Learning curve</h2><span data-icon="open"></span></div>
+<div class="trend"><div><strong id="mean"></strong><p>Test apples / game</p></div><div id="spark"></div></div>
+<div class="caption" id="checkpoint"></div></a>
+</aside>
+</div>
+<div class="foot"><div><span id="footnote"></span> <button class="text" id="restore" hidden>Restore trained AI</button></div><span>Space to pause <b>·</b> N to step <b>·</b> R to restart</span></div>
+</section>
+<section id="training" hidden>
+<div class="toolbar"><div><small class="eyebrow">Experiment 01 / Seed 42</small><h1>Training lab<span>.</span></h1></div>
+<div class="actions"><button id="session" class="primary" data-icon="play">Train from zero</button><button id="reference" hidden>Show Python run</button></div></div>
+<div class="layout">
+<div class="panel plot">
+<div class="line"><h2 id="plotName">Training progress</h2><div class="switch compact"><button data-metric="apples">Apples</button><button data-metric="steps">Survival</button></div></div>
+<div class="metrics" id="metrics"></div>
+<div id="graph"></div>
+<p id="graphNote"></p>
+<label id="sliderLabel" for="slider">Inspect a saved checkpoint</label>
+<input type="range" id="slider" min="0" max="23" value="23">
+<div class="line"><div id="selection"></div><button class="primary" id="watch" data-icon="play">Watch policy</button></div>
+</div>
+<aside>
+<section class="panel benchmark"><small class="eyebrow">Python benchmark</small><h2>200 unseen games</h2>
+<div id="scores"></div><p id="limits"></p><details><summary>How was it tested?</summary><p>The best of 24 snapshots on 40 validation boards faces random play on the same 200 new seeds. The trained snake always picks its largest value. Each game stops at 600 moves or on collision.</p></details>
+</section>
+<section class="panel"><h2>One move at a time</h2><p>Every apple earns +10. Crashing costs 10. Even a zero-reward move can gain value if it leads to a better choice.</p><button id="lesson" class="text more">Walk through an update</button></section>
+</aside>
+</div>
+</section>
+<section id="table" hidden>
+<div class="toolbar"><div><small class="eyebrow">72 situations / 3 actions</small><h1>Q-table<span>.</span></h1></div><a class="primary" href="#arena" data-icon="pad">Back to arena</a></div>
+<div class="layout">
+<div class="panel matrix"><div class="line"><h2>Policy memory</h2><span id="memory"></span></div>
+<p>Pick a row to inspect its three scores. Each tile shows the best score in that situation.</p>
+<div id="cells"></div>
+<div class="scale">Lower <i></i> Higher <span>Striped = all zeros</span></div></div>
+<aside>
+<section class="panel detail"><small class="eyebrow">State decoder</small><h2 id="decoded"></h2><div id="decodedValues"></div><p id="decoder"></p><div id="history"></div></section>
+<section class="panel"><h2>Why 72 rows?</h2><p>Eight patterns of immediate danger times nine relative apple positions. The apple can never be on the snake’s head, so eight rows stay empty.</p><button class="text more" id="rule">See the learning rule</button></section>
+</aside>
+</div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="line"><small class="eyebrow">Field guide</small><button id="close" data-icon="close" aria-label="Close guide"></button></div>
+<h2 id="guideTitle">How Snake learns</h2>
+<h3>01 &nbsp; Read the board</h3><p>The snake only knows which turns are blocked and which way the apple lies. It looks up that situation in a table. Each row has a score for left, straight and right.</p>
+<h3>02 &nbsp; Try a move</h3><p>All scores start at zero. At first every move is random. The chance of experimenting drops to 1% by game 5,000. The rest of the time the snake picks the highest score.</p>
+<h3>03 &nbsp; Remember the outcome</h3><p>It moves one score 20% toward the reward plus 90% of the best next score. On the last move only the reward counts.</p>
+<div class="formula" id="formula"></div>
+<h3>04 &nbsp; Freeze and test</h3><p>In the arena, learning is off. The highlighted value predicts the next move. A higher value means more expected reward, not a probability. Try predicting a turn before it moves.</p>
+<a href="https://github.com/adhityan924/coil/blob/main/MODEL.md" class="text" target="_blank" rel="noopener">Read the full experiment</a></dialog>
+<script type="module" src="app.mjs"></script>
+</body></html>
